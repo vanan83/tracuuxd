@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PVA Tra cứu Xây dựng</title>
-<meta name="description" content="Tra cứu xây dựng: chọn thép dầm, thép sàn theo TCVN 5574:2018, thông số vật liệu, đổi đơn vị, nội suy, bảng diện tích cốt thép.">
+<meta name="description" content="Tra cứu xây dựng: chọn thép dầm, thép sàn theo TCVN 5574:2018, biểu đồ M, Q dầm, thông số vật liệu, đổi đơn vị, nội suy, bảng diện tích cốt thép.">
 <meta name="theme-color" content="#0C3C73">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2026.12.13.1">
+<link rel="stylesheet" href="styles.css?v=2026.12.13.2">
 </head>
 <body>
 <div id="app">
@@ -160,6 +160,45 @@
         </div>
       </section>
 
+      <!-- ======================================== BIỂU ĐỒ M, Q DẦM -->
+      <section class="page" id="p-noiluc">
+        <div class="luoi nl-luoi">
+          <div class="cot">
+            <div class="the">
+              <h3><span class="so">1</span>Sơ đồ tra nhanh <small>bấm để nạp vào bảng tính</small></h3>
+              <div class="than">
+                <div class="chips" id="nlLoc"></div>
+                <div class="nl-mau" id="nlMau"></div>
+              </div>
+            </div>
+            <div class="the">
+              <h3><span class="so">2</span>Liên kết &amp; tải trọng</h3>
+              <div class="than">
+                <div class="nl-goi" id="nlGoi"></div>
+                <div class="nhap" style="margin-top:14px"><div class="o"><label for="nlL">Nhịp L (m)</label><input id="nlL" inputmode="decimal"></div></div>
+                <div id="nlTai"></div>
+                <div class="hang-nut" id="nlThem">
+                  <button class="btn" data-them="P"><span class="tai-loai P nho">P</span>Lực tập trung</button>
+                  <button class="btn" data-them="q"><span class="tai-loai q nho">q</span>Tải phân bố</button>
+                  <button class="btn" data-them="M"><span class="tai-loai M nho">M</span>Mômen</button>
+                </div>
+                <div class="goi">Quy ước: P, q hướng xuống là dương · M tập trung quay theo chiều kim đồng hồ là dương · a, x tính từ đầu trái A.</div>
+              </div>
+            </div>
+          </div>
+          <div class="cot dinh">
+            <div class="the">
+              <h3><span class="so">3</span>Biểu đồ nội lực</h3>
+              <div class="than nl-ve" id="nlVe"></div>
+            </div>
+            <div class="the">
+              <h3><span class="so">4</span>Kết quả</h3>
+              <div class="than" id="nlKq"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ======================================== VẬT LIỆU -->
       <section class="page" id="p-vatlieu">
         <div class="luoi vl-luoi">
@@ -287,7 +326,9 @@
 </div>
 <div id="toast"></div>
 
-<script src="js/loi.js?v=2026.12.13.1"></script>
-<script src="js/app.js?v=2026.12.13.1"></script>
+<script src="js/loi.js?v=2026.12.13.2"></script>
+<script src="js/noiluc.js?v=2026.12.13.2"></script>
+<script src="js/trang_noiluc.js?v=2026.12.13.2"></script>
+<script src="js/app.js?v=2026.12.13.2"></script>
 </body>
 </html>
