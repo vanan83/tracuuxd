@@ -1,7 +1,7 @@
 /* PVA Tra cứu Xây dựng — giao diện. Lõi tính ở js/loi.js (window.LOI). */
 (function () {
   'use strict';
-  var VERSION = '2026.12.13.13';
+  var VERSION = '2026.12.14.1';
   var L = window.LOI;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -91,7 +91,7 @@
       dv: { nhom: 0, gt: '1', tu: 'MPa', sang: 'kN/m2' }, vlDv: 'MPa', gh: { L: '6', thap: false },
       tt: { tab: 'vl', ht: '', gio: { vung: 'II-B', dh: 'B', z: '10', c: '0.8' }, lop: [{ vl: 6, d: '10', n: '1.1' }, { vl: 8, d: '30', n: '1.3' }, { vl: 0, d: '100', n: '1.1' }, { vl: 8, d: '15', n: '1.3' }] },
       ts: { ten: 'S1', l1: '3.6', l2: '7', h: '100', c: '20', be: 'B25', le8: 'CB240-T', gt8: 'CB300-V', g: '4.162', p: '2.6', sd: 9, sdDam: 1, tuDong: true, laDam: false, chon: {}, bang: [] },
-      td: { ten: 'D1', be: 'B25', thep: 'CB400-V', dai: 'CB240-T', tiet: 'cn', mom: '+', b: '250', h: '500', c: '25', gap: '25', bf: '1000', hf: '100', M: '120', Q: '85', n1: '3', p1: '18', n2: '0', p2: '18', n3: '0', p3: '18', n4: '0', p4: '18', pd: '8', sd: '150', nh: '2', bang: [] },
+      td: { ten: 'D1', be: 'B25', thep: 'CB400-V', dai: 'CB240-T', tiet: 'cn', mom: '+', b: '250', h: '500', c: '25', gap: '25', bf: '1000', hf: '100', M: '120', Q: '85', n1: '3', p1: '18', n2: '0', p2: '18', n3: '0', p3: '18', n4: '0', p4: '18', nc: '2', pc: '14', pd: '8', sd: '150', nh: '2', bang: [] },
       ns1: {}, ns2: {}, bt: { as: '', asS: '' },
       nl: { goi: 'kk', L: '6', tai: [{ loai: 'q', q1: '20', q2: '20', x1: '0', x2: '6' }], mau: 'KK_q', loc: 'all', x: '' }
     };
@@ -803,10 +803,20 @@
     return {
       version: '2.0',
       beam: { as: S.dam.as, B: S.dam.B, H: S.dam.H, c: S.dam.c, vuot: S.dam.vuot, so_thanh: st },
-      slab: { as: S.san.as, h: S.san.h, c: S.san.c, phi_vars: dk, spacing_vars: sp }
+      slab: { as: S.san.as, h: S.san.h, c: S.san.c, phi_vars: dk, spacing_vars: sp },
+      // phần riêng của PVA Tra cứu XD: số liệu mọi trang (F3 ChonThep bỏ qua khoá này)
+      tracuuxd: { phien_ban: VERSION, du_lieu: (function () { var x = JSON.parse(JSON.stringify(S)); delete x.trang; delete x.gan; return x; })() }
     };
   }
   function napTep(data) {
+    // tệp lưu từ Tra cứu XD: nạp số liệu mọi trang rồi tải lại để các trang tự dựng lại
+    if (data && data.tracuuxd && data.tracuuxd.du_lieu && typeof data.tracuuxd.du_lieu === 'object') {
+      var moi = macDinh(), cu = data.tracuuxd.du_lieu;
+      tron(moi, cu); moi.trang = S.trang; moi.gan = S.gan || [];
+      try { localStorage.setItem(KHOA, JSON.stringify(moi)); sessionStorage.setItem('pva_tcxd_bao', 'Đã mở tệp: số liệu mọi trang (dầm, sàn, tải trọng…)'); } catch (e) { }
+      location.reload();
+      return;
+    }
     var bd = data.beam || {}, sd = data.slab || {};
     var As = bd.as == null ? '' : String(bd.as);
     if (bd.unit === 'mm²' && so(As) != null) As = String(+(so(As) / 100).toPrecision(6));
@@ -831,7 +841,7 @@
   function dungTep() {
     $('nutLuu').onclick = function () {
       var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
-      var ten = 'ChonThep_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + '.chon';
+      var ten = 'TraCuuXD_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + '.chon';
       var blob = new Blob([JSON.stringify(duLieuTep(), null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = ten;
@@ -858,7 +868,8 @@
     '<div class="cai-2"><div><b>iPhone, iPad</b> (mở bằng <b>Safari</b>)<ol><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới.</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b>Thêm</b> — biểu tượng PVA Tra cứu XD hiện trên màn hình chính.</li></ol></div>' +
     '<div><b>Android</b> (mở bằng <b>Chrome</b>)<ol><li>Bấm <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).</li><li>Bấm <b>Cài đặt</b> — app mở toàn màn hình như ứng dụng thường.</li></ol></div></div>' +
     '<p class="cai-ghi">Máy tính: Chrome/Edge bấm biểu tượng cài ở cuối thanh địa chỉ. Đã cài vẫn tự cập nhật bản mới khi có mạng; tra cứu được cả khi mất mạng.</p></div>';
-  var HD = HD_CAI + '<p>Số liệu tự lưu trên máy này — mở lại app vẫn còn. Nút <b>Lưu</b> xuất tệp <b>.chon</b> (cùng định dạng phần mềm ChonThep trên máy tính); nút <b>Mở</b> đọc lại tệp .chon. Ô số gõ dấu phẩy sẽ tự thành dấu chấm. Gõ vào ô <b>Tìm</b> (Ctrl K) để nhảy nhanh tới mục cần tra.</p>' +
+  var HD = HD_CAI + '<h3>' + ic('home') + 'Trang chủ</h3><ul><li>Mở app là vào Trang chủ: bấm một ô để vào mục cần dùng, hoặc gõ vào ô tìm (vd. "dầm", "gió", "Rb") rồi Enter. <b>Dùng gần đây</b> giữ 5 mục mở gần nhất; <b>Tiếp tục tính</b> liệt kê dầm, ô sàn đã <b>Thêm vào bảng</b> — bấm để mở lại đúng số liệu. Trên điện thoại, nút ngôi nhà cạnh nút Mở để về Trang chủ.</li></ul>' +
+    '<p>Số liệu tự lưu trên máy này — mở lại app vẫn còn. Nút <b>Lưu</b> xuất tệp <b>.chon</b> chứa số liệu <b>mọi trang</b> (bảng dầm, bảng ô sàn, lớp sàn, tải gió…) để sao lưu hoặc chuyển sang máy khác; phần chọn thép dầm, sàn vẫn đúng định dạng phần mềm ChonThep trên máy tính. Nút <b>Mở</b> đọc lại tệp đó (cả tệp .chon cũ của ChonThep). Ô số gõ dấu phẩy sẽ tự thành dấu chấm. Gõ vào ô <b>Tìm</b> (Ctrl K) để nhảy nhanh tới mục cần tra.</p>' +
     '<h3>' + ic('dam') + 'Chọn thép dầm</h3><ul>' +
     '<li>Nhập <b>As yêu cầu</b> (cm²), B, H, lớp bảo vệ c (tới mặt thanh) và % vượt cho phép — tổ hợp hiện ngay, không cần bấm nút.</li>' +
     '<li>Tổ hợp đã lọc theo cấu tạo TCVN 5574:2018, xếp ưu tiên: không cảnh báo → ít loại đường kính → sát As yêu cầu. Nhãn <b>cảnh báo</b>: đạt nhưng hàm lượng μ ngoài 0,1–2,5% hoặc quá 2 hàng.</li>' +
@@ -875,7 +886,7 @@
     '<li><b>Thêm vào bảng</b> lưu ô đang tính (trùng tên thì ghi đè); bấm một dòng để nạp lại, <b>Chép bảng</b> để dán sang Excel. Kết quả giống phần mềm RCSc/TTS.</li></ul>' +
     '<h3>' + ic('tinhdam') + 'Tính thép dầm</h3><ul>' +
     '<li>Chọn tiết diện <b>Chữ nhật</b> hoặc <b>Chữ T</b> và dấu mômen: <b>M⁺</b> nhịp (thớ dưới chịu kéo, cánh chữ T chịu nén) hay <b>M⁻</b> gối (thớ trên chịu kéo — cánh nằm vùng kéo nên tính như chữ nhật b × h₀). Nhập b, h, c (tới mặt thanh), M (kN·m), Q (kN), bê tông, thép dọc, thép đai.</li>' +
-    '<li>Bảng ②: số thanh × Ø cho lớp 1 và lớp 2; a = trọng tâm thép Σ(Aᵢ·aᵢ)/ΣAᵢ, h₀ = h − a. Kết quả: αm = M/(R<sub>b</sub>bh₀²), ξ = 1 − √(1 − 2αm), A<sub>s</sub> = ξR<sub>b</sub>bh₀/R<sub>s</sub> ≥ 0,1%·bh₀; chữ T so M với M<sub>f</sub> = R<sub>b</sub>b<sub>f</sub>h<sub>f</sub>(h₀ − h<sub>f</sub>/2). αm &gt; αR: tiết diện không đủ, cần tăng tiết diện hoặc cốt kép.</li>' +
+    '<li>Bảng ②: số thanh × Ø cho lớp 1 và lớp 2; a = trọng tâm thép Σ(Aᵢ·aᵢ)/ΣAᵢ, h₀ = h − a. Kết quả: αm = M/(R<sub>b</sub>bh₀²), ξ = 1 − √(1 − 2αm), A<sub>s</sub> = ξR<sub>b</sub>bh₀/R<sub>s</sub> ≥ 0,1%·bh₀; chữ T so M với M<sub>f</sub> = R<sub>b</sub>b<sub>f</sub>h<sub>f</sub>(h₀ − h<sub>f</sub>/2). αm &gt; αR: tự tính <b>cốt kép</b> với x = ξR·h₀: A<sub>s</sub>′ = (M − αR·R<sub>b</sub>bh₀²)/(R<sub>sc</sub>(h₀ − a′)), A<sub>s</sub> = (ξR·R<sub>b</sub>bh₀ + R<sub>sc</sub>A<sub>s</sub>′)/R<sub>s</sub> (chữ T trục qua sườn cộng thêm phần cánh); nhập thép chịu nén ở hàng <b>Thép chịu nén</b> (a′ = c + Ø/2) hoặc bấm gợi ý.</li>' +
     '<li>Bấm một <b>gợi ý</b> (số thanh ít nhất đủ As cho mỗi Ø) để đặt vào lớp 1; nút <b>Chọn tổ hợp thép</b> đưa As, b, h, c sang trang Chọn thép dầm để ghép nhiều loại Ø và kiểm cấu tạo.</li>' +
     '<li>Cắt (8.1.3.3): Q<sub>b</sub> = 1,5R<sub>bt</sub>bh₀²/c, Q<sub>sw</sub> = 0,75q<sub>sw</sub>c, c lấy theo c₀ trong khoảng 0,5h₀ … 2h₀; Q &lt; 0,5R<sub>bt</sub>bh₀ → đai cấu tạo; kiểm Q &lt; 0,3R<sub>b</sub>bh₀. Kết quả giống phần mềm RCBc-V (PM5).</li></ul>' +
     '<h3>' + ic('noiluc') + 'Biểu đồ M, Q dầm</h3><ul>' +
@@ -944,6 +955,7 @@
     window.addEventListener('hashchange', function () { moTrang(location.hash.slice(1)); });
     tinhDam(); tinhSan();
     dungHome();
+    try { var bao1 = sessionStorage.getItem('pva_tcxd_bao'); if (bao1) { sessionStorage.removeItem('pva_tcxd_bao'); setTimeout(function () { toast(bao1); }, 300); } } catch (e) { }
     moTrang(location.hash.slice(1) || 'home');
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       // bản mới cài xong (sw.js mới giành quyền) → tải lại 1 lần để dùng ngay, khỏi phải tự làm mới
