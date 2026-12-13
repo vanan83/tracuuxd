@@ -1,6 +1,6 @@
 /* PVA Tra cứu Xây dựng — service worker: dùng được khi không có mạng. */
-const CACHE = 'tracuuxd-2026.12.13.2';
-const FILES = ['./', 'index.html', 'styles.css?v=2026.12.13.2', 'js/loi.js?v=2026.12.13.2', 'js/app.js?v=2026.12.13.2', 'js/noiluc.js?v=2026.12.13.2', 'js/trang_noiluc.js?v=2026.12.13.2',
+const CACHE = 'tracuuxd-2026.12.13.3';
+const FILES = ['./', 'index.html', 'styles.css?v=2026.12.13.3', 'js/loi.js?v=2026.12.13.3', 'js/app.js?v=2026.12.13.3', 'js/noiluc.js?v=2026.12.13.3', 'js/trang_noiluc.js?v=2026.12.13.3',
   'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
